@@ -13,13 +13,21 @@ app.use(express.static(path.join(__dirname, "public")));
 
 
 io.on("connection", function (socket) {
-    console.log("connected")
+    socket.on("send-location", function (data) {
+        io.emit("receive-location", {id: socket.id, ...data});
+    })
+    
+    socket.on("disconnect", function () {
+        io.emit("user-disconnected", socket.id);
+    })
 })
 
 app.get("/", (req, res) => {
     res.render("index");
 });
 
-app.listen(3000, () => {
-    console.log("Server is running on port 3000");
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
